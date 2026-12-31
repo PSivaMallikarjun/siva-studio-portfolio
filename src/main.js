@@ -2,16 +2,18 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { projects, about, journey, process, credentials } from './content.js';
 import './style.css';
-import { createBrain } from './brain.js';
+import { createParticleExperience } from './brain.js';
 const app=document.querySelector('#app');
 app.innerHTML=`
 <header class="top"><a class="brand" href="#" aria-label="Studio home"><span class="monogram">S<span>.</span></span><span>Siva’s Studio<small>SIVA MALLIKARJUN PARVATHAM</small></span></a><button class="contactTop" data-panel="contact">Get in touch <span>↗</span></button></header>
 <main>
-<section class="motion-hero" id="motion-hero" aria-label="Intelligence in motion">
-<div class="motion-copy"><div class="motion-kicker"><i></i> SIVA / AI ENGINEERING</div><h1>Intelligence<br>in <em>motion.</em></h1><p>I’m Siva Mallikarjun, an AI and software developer building agentic systems and cloud applications.</p><div class="hero-actions"><button class="blue-button" data-panel="work">Explore projects <span>↗</span></button><button class="studio-button" id="enter-studio">Enter 3D studio <span>→</span></button></div></div>
-<div class="brain-view" id="brain-view" aria-label="Interactive glowing blue 3D brain. Drag to rotate."><div class="brain-caption"><span>FIG. 01</span> Neural form</div></div>
-<div class="motion-index"><span>01 / 02</span><span>DRAG TO EXPLORE</span></div>
-</section>
+<div class="motion-track" id="motion-track"><section class="motion-hero" id="motion-hero" aria-label="Intelligence in motion">
+<div class="motion-copy"><div class="motion-kicker"><i></i> <span id="beat-kicker">SIVA / AI ENGINEERING</span></div><h1 id="beat-title">Intelligence<br>in <em>motion.</em></h1><p id="beat-description">I’m Siva Mallikarjun, an AI and software developer building agentic systems and cloud applications.</p><div class="hero-actions"><button class="blue-button" data-panel="work">Explore projects <span>↗</span></button><button class="studio-button" id="enter-studio">Enter 3D studio <span>→</span></button></div></div>
+<div class="brain-view" id="brain-view" aria-label="Interactive particle sculpture. Scroll to change form and drag to rotate."><div class="brain-caption"><span>FIG. 01</span> Particle ring</div></div>
+<div class="scroll-hint">SCROLL TO TRANSFORM ↓</div><div class="motion-index" aria-label="Scroll scenes"><button data-scene="0" aria-pressed="true">01 Ring</button><button data-scene="1" aria-pressed="false">02 Stars</button><button data-scene="2" aria-pressed="false">03 Galaxy</button><button data-scene="3" aria-pressed="false">04 Line</button><button data-scene="4" aria-pressed="false">05 Brain</button></div>
+<div class="scroll-progress"><span></span></div>
+</section></div>
+<section class="living-section" id="living-section"><div class="living-inner"><div class="panel-eyebrow">SIVA’S STUDIO / PORTFOLIO</div><h2>Explore the work.</h2><p>Projects, experience and the ideas behind my AI engineering practice.</p><div class="living-projects">${projects.map(([name,type],i)=>`<button data-living-project="${i}"><small>PROJECT ${String(i+1).padStart(2,'0')}</small><strong>${name}</strong><span>${type} ↗</span></button>`).join('')}</div><button class="living-studio" id="living-studio">Enter the 3D studio →</button></div></section>
 <section class="stage studio-stage" id="studio-stage" hidden>
 <section class="intro"><div class="eyebrow"><i></i> HYDERABAD, INDIA</div><h1>A room full<br> of <em>ideas.</em></h1><p>Welcome to my interactive portfolio. Explore the objects in my studio to discover my work, journey and approach to AI.</p><button class="primary" data-panel="work">Explore my work <span>↗</span></button></section>
 <div class="scene" id="scene" aria-label="Interactive 3D studio room"><div class="scene-loading">Preparing the studio…</div><div class="hotspots" id="hotspots"></div></div>
@@ -36,6 +38,7 @@ function openPanel(key){if(!titles[key])return; previousFocus=document.activeEle
 document.addEventListener('click',e=>{let el=e.target.closest('[data-panel],[data-page],[data-project],[data-back],.close');if(!el)return;if(el.dataset.panel)openPanel(el.dataset.panel);else if(el.dataset.page){page=Math.max(0,Math.min(about.length-1,page+Number(el.dataset.page)));render();content.querySelector('[data-page="1"]:not(:disabled)')?.focus();}else if(el.dataset.project!==undefined){selected=Number(el.dataset.project);render();content.querySelector('[data-back]')?.focus();}else if(el.hasAttribute('data-back')){selected=-1;render();}else panel.close();});
 panel.addEventListener('click',e=>{if(e.target===panel)panel.close();});
 panel.addEventListener('close',()=>previousFocus?.focus());
+const studioHidden=()=>document.querySelector('#studio-stage').hidden;
 const host=document.querySelector('#scene'), spots=document.querySelector('#hotspots');
 let renderer;
 try { renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); } catch { host.innerHTML='<div class="fallback">3D view unavailable. Use the section links below to explore.</div>'; }
@@ -170,15 +173,41 @@ if(renderer){
  document.querySelector('#rotate').addEventListener('click',()=>{targetYaw=targetYaw>=1?-.25:Math.min(1.15,targetYaw+.42);});
  document.querySelector('#reset').addEventListener('click',()=>{targetYaw=.52;targetPitch=.43;});
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- function animate(){requestAnimationFrame(animate);let ease=reduced.matches?1:.12;yaw+=(targetYaw-yaw)*ease;pitch+=(targetPitch-pitch)*ease;updateCamera();renderer.render(scene,camera);
+ function animate(){requestAnimationFrame(animate);if(studioHidden())return;let ease=reduced.matches?1:.12;yaw+=(targetYaw-yaw)*ease;pitch+=(targetPitch-pitch)*ease;updateCamera();renderer.render(scene,camera);
  visibleAnchors.forEach((a,i)=>{let v=a.pos.clone().project(camera);pins[i].style.left=(v.x*.5+.5)*width+'px';pins[i].style.top=(-v.y*.5+.5)*height+'px';});
  }
  animate();
 }
 
 const hero=document.querySelector('#motion-hero'), studio=document.querySelector('#studio-stage');
-const brainController=createBrain(document.querySelector('#brain-view'));
-function showStudio(show){hero.hidden=show;studio.hidden=!show;brainController.setActive(!show);window.dispatchEvent(new Event('resize'));if(show)document.querySelector('#rotate').focus();else document.querySelector('#enter-studio').focus();}
+const track=document.querySelector('#motion-track'), living=document.querySelector('#living-section');
+const beats=[
+ ['SIVA / AI ENGINEERING','Intelligence<br>in <em>motion.</em>','I’m Siva Mallikarjun, an AI and software developer building agentic systems and cloud applications.','Particle ring'],
+ ['01 / SIGNALS','From signals<br>to <em>insight.</em>','Useful AI starts with understanding the signals in data, documents and user interactions.','Starfield'],
+ ['02 / CONNECTIONS','Connected<br><em>knowledge.</em>','My work connects retrieval, reasoning and tools into practical agentic workflows.','Spiral galaxy'],
+ ['03 / DELIVERY','A clear path<br>to <em>production.</em>','From prototypes to cloud deployment, I focus on testing, observability and reliable services.','Linear flow'],
+ ['04 / INTELLIGENCE','Built for<br><em>intelligence.</em>','Explore my projects and the interactive studio to see how these ideas come together.','Neural form']
+];
+const experience=createParticleExperience(document.querySelector('#brain-view'),i=>{
+ const [k,t,d,c]=beats[i];
+ if(hero.dataset.beat===String(i))return;
+ hero.dataset.beat=String(i);
+ document.querySelector('#beat-kicker').textContent=k;
+ document.querySelector('#beat-title').innerHTML=t;
+ document.querySelector('#beat-description').textContent=d;
+ document.querySelector('.brain-caption').innerHTML='<span>FIG. 0'+(i+1)+'</span> '+c;
+ document.querySelectorAll('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.scene)===i)));
+});
+function showStudio(show){
+ track.hidden=show;living.hidden=show;studio.hidden=!show;experience.setActive(!show);
+ window.scrollTo({top:0,behavior:'instant'});window.dispatchEvent(new Event('resize'));
+ if(show)document.querySelector('#rotate').focus();else document.querySelector('#enter-studio').focus();
+}
 document.querySelector('#enter-studio').addEventListener('click',()=>showStudio(true));
+document.querySelector('#living-studio').addEventListener('click',()=>showStudio(true));
 document.querySelector('#back-motion').addEventListener('click',()=>showStudio(false));
 document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();showStudio(false);});
+document.querySelectorAll('[data-scene]').forEach(b=>b.addEventListener('click',()=>experience.goTo(Number(b.dataset.scene))));
+document.querySelectorAll('[data-living-project]').forEach(b=>b.addEventListener('click',()=>{
+ previousFocus=b;current='work';selected=Number(b.dataset.livingProject);render();panel.showModal();document.querySelector('.close').focus();
+}));

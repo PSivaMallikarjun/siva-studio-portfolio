@@ -1,34 +1,34 @@
 # Siva’s Studio
 
-An interactive personal portfolio built with Vite and Three.js. The studio is rendered in real time using procedural 3D geometry, lighting and shadows.
+An interactive AI engineering portfolio with a scroll-controlled particle experience and a separate explorable 3D room.
 
 ## Run locally
 
-Requirements: Node.js 20.19+ or 22.12+ and a WebGL-capable browser.
+Requires Node.js 20.19+ or 22.12+ and a WebGL-capable browser.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Drag the room to rotate it, select objects or use the navigation buttons. The rotation and home buttons provide alternative camera controls.
+## Experience
 
-## Production build
+Scroll through the ring, starfield, galaxy, line and neural form. Drag the particle cloud to rotate it, or select a scene using the controls. The portfolio section contains project details and links. The 3D studio includes clickable objects for the journey, biography, work and process.
+
+The forms are generated locally using Three.js shaders. The experience respects reduced-motion preferences and provides navigation buttons for the portfolio content.
+
+## Build and deploy
 
 ```sh
 npm run build
 npm run preview
 ```
 
-Deploy the generated `dist/` directory to any static host. For Vercel, import the repository, select the Vite preset, use `npm run build` as the build command and `dist` as the output directory.
+Vercel settings are Vite, build command `npm run build` and output directory `dist`.
 
-## Structure
+## Files
 
-- `src/main.js` creates the room, lighting, camera controls, hotspots and accessible dialogs.
-- `src/content.js` contains editable project, journey, biography and process content.
-- `src/style.css` defines responsive layout and visual styling.
-- `index.html` is the application entry point.
-
-## Notes
-
-The room uses original procedural geometry. No external 3D assets or API keys are required. Browsers without WebGL can navigate through the section buttons. Project links open the original project destinations in a new tab. The timeline and biography are editable summaries of the public portfolio and should be reviewed before publishing.
+- `src/brain.js` contains the particle forms, shaders, pointer interaction and scroll tracking.
+- `src/main.js` contains the portfolio panels and interactive studio.
+- `src/content.js` contains editable portfolio content.
+- `src/style.css` contains responsive styling.
