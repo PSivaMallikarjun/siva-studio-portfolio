@@ -2,15 +2,22 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { projects, about, journey, process, credentials } from './content.js';
 import './style.css';
+import { createBrain } from './brain.js';
 const app=document.querySelector('#app');
 app.innerHTML=`
 <header class="top"><a class="brand" href="#" aria-label="Studio home"><span class="monogram">S<span>.</span></span><span>Siva’s Studio<small>SIVA MALLIKARJUN PARVATHAM</small></span></a><button class="contactTop" data-panel="contact">Get in touch <span>↗</span></button></header>
-<main class="stage">
+<main>
+<section class="motion-hero" id="motion-hero" aria-label="Intelligence in motion">
+<div class="motion-copy"><div class="motion-kicker"><i></i> SIVA / AI ENGINEERING</div><h1>Intelligence<br>in <em>motion.</em></h1><p>I’m Siva Mallikarjun, an AI and software developer building agentic systems and cloud applications.</p><div class="hero-actions"><button class="blue-button" data-panel="work">Explore projects <span>↗</span></button><button class="studio-button" id="enter-studio">Enter 3D studio <span>→</span></button></div></div>
+<div class="brain-view" id="brain-view" aria-label="Interactive glowing blue 3D brain. Drag to rotate."><div class="brain-caption"><span>FIG. 01</span> Neural form</div></div>
+<div class="motion-index"><span>01 / 02</span><span>DRAG TO EXPLORE</span></div>
+</section>
+<section class="stage studio-stage" id="studio-stage" hidden>
 <section class="intro"><div class="eyebrow"><i></i> HYDERABAD, INDIA</div><h1>A room full<br> of <em>ideas.</em></h1><p>Welcome to my interactive portfolio. Explore the objects in my studio to discover my work, journey and approach to AI.</p><button class="primary" data-panel="work">Explore my work <span>↗</span></button></section>
 <div class="scene" id="scene" aria-label="Interactive 3D studio room"><div class="scene-loading">Preparing the studio…</div><div class="hotspots" id="hotspots"></div></div>
-<div class="scene-tools"><button id="rotate" aria-label="Rotate room" title="Rotate room">⟳</button><button id="reset" aria-label="Reset room view" title="Reset view">⌂</button></div>
-</main>
-<footer class="bottom"><div class="hint"><span class="mouse">✧</span><span>Explore the room<small>Drag to rotate · Select an object</small></span></div><nav aria-label="Portfolio sections"><button data-panel="journey">Journey</button><button data-panel="about">About</button><button data-panel="work">Work</button><button data-panel="process">Process</button><button data-panel="credentials">Credentials</button></nav><span class="edition">STUDIO / 2026</span></footer>
+<div class="scene-tools"><button id="back-motion" aria-label="Return to motion hero" title="Return to motion hero">←</button><button id="rotate" aria-label="Rotate room" title="Rotate room">⟳</button><button id="reset" aria-label="Reset room view" title="Reset view">⌂</button></div>
+</section></main>
+<footer class="bottom"><div class="hint"><span class="mouse">✧</span><span>Explore the studio<small>Drag the brain · Enter the room</small></span></div><nav aria-label="Portfolio sections"><button data-panel="journey">Journey</button><button data-panel="about">About</button><button data-panel="work">Work</button><button data-panel="process">Process</button><button data-panel="credentials">Credentials</button></nav><span class="edition">STUDIO / 2026</span></footer>
 <dialog id="panel" aria-labelledby="panel-title"><div class="panel-inner"><button class="close" aria-label="Close panel">×</button><div id="panel-content"></div></div></dialog>`;
 const panel=document.querySelector('#panel'), content=document.querySelector('#panel-content');
 let current='', page=0, selected=-1, previousFocus=null;
@@ -168,3 +175,10 @@ if(renderer){
  }
  animate();
 }
+
+const hero=document.querySelector('#motion-hero'), studio=document.querySelector('#studio-stage');
+const brainController=createBrain(document.querySelector('#brain-view'));
+function showStudio(show){hero.hidden=show;studio.hidden=!show;brainController.setActive(!show);window.dispatchEvent(new Event('resize'));if(show)document.querySelector('#rotate').focus();else document.querySelector('#enter-studio').focus();}
+document.querySelector('#enter-studio').addEventListener('click',()=>showStudio(true));
+document.querySelector('#back-motion').addEventListener('click',()=>showStudio(false));
+document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();showStudio(false);});
